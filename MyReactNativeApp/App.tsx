@@ -4,7 +4,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { RadioButton } from 'react-native-paper';
 
-// Menu Item Interface
+// --- INTERFACES ---
 interface MenuItem {
   id: string;
   name: string;
@@ -67,17 +67,70 @@ export default function App() {
   );
 }
 
-// Helper Input Validation
-function isEmpty(value: string) {
-  return !value || value.trim().length === 0;
+// --- REUSABLE VALIDATION UTILITY ---
+function validateDish(name: string, description: string, price: string): string | null {
+  if (!name || name.trim().length === 0 || !description || description.trim().length === 0 || !price || price.trim().length === 0) {
+    return 'Please fill in all input fields.';
+  }
+  if (isNaN(Number(price)) || Number(price) <= 0) {
+    return 'Please enter a valid positive price amount.';
+  }
+  return null;
 }
 
-// 1st Screen: HomeScreen
+// --- REUSABLE UI COMPONENTS ---
+function FormInput({ label, value, onChangeText, placeholder, multiline = false, keyboardType = 'default' }: any) {
+  return (
+    <View style={styles.inputWrapper}>
+      <Text style={styles.inputLabel}>{label} *</Text>
+      <TextInput
+        style={[styles.modernInput, multiline && styles.multilineInput]}
+        placeholder={placeholder}
+        placeholderTextColor="#94A3B8"
+        value={value}
+        onChangeText={onChangeText}
+        multiline={multiline}
+        numberOfLines={multiline ? 3 : 1}
+        keyboardType={keyboardType}
+        autoCapitalize={multiline ? 'sentences' : 'none'}
+      />
+    </View>
+  );
+}
+
+function CourseSelector({ selectedCourse, onSelectCourse }: any) {
+  return (
+    <View style={styles.inputWrapper}>
+      <Text style={styles.inputLabel}>Select Course *</Text>
+      <View style={styles.radioGroup}>
+        {['Starter', 'Main Course', 'Dessert'].map((courseOption) => (
+          <TouchableOpacity
+            key={courseOption}
+            activeOpacity={0.8}
+            style={[
+              styles.courseOption,
+              selectedCourse === courseOption && styles.selectedCourseOption,
+            ]}
+            onPress={() => onSelectCourse(courseOption)}>
+            <RadioButton.Android
+              value={courseOption}
+              status={selectedCourse === courseOption ? 'checked' : 'unchecked'}
+              onPress={() => onSelectCourse(courseOption)}
+              color="#2563EB"
+            />
+            <Text style={styles.courseOptionText}>{courseOption}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+// --- 1ST SCREEN: HOMESCREEN ---
 function HomeScreen({ navigation, menuItems }: any) {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.homeContainer}>
-        {/* Hero Card with Local Image */}
         <View style={styles.heroCard}>
           <Image
             source={require('./images/logo.jpg')}
@@ -88,7 +141,6 @@ function HomeScreen({ navigation, menuItems }: any) {
           <Text style={styles.heroSubtitle}>Chef's Digital Menu Manager</Text>
         </View>
 
-        {/* Action Buttons */}
         <TouchableOpacity
           style={styles.primaryButton}
           activeOpacity={0.85}
@@ -109,34 +161,27 @@ function HomeScreen({ navigation, menuItems }: any) {
           style={styles.statsButton}
           activeOpacity={0.85}
           onPress={() => navigation.navigate('MenuStats')}>
-          <Text style={styles.statsButtonText}> View Menu Statistics</Text>
+          <Text style={styles.statsButtonText}>📊 View Menu Statistics</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
   );
 }
 
-// 2nd Screen: Add Menu Screen
+// --- 2ND SCREEN: ADD MENU SCREEN ---
 function AddMenuScreen({ navigation, menuItems, setMenuItems }: any) {
   const [dishName, setDishName] = useState('');
   const [description, setDescription] = useState('');
   const [course, setCourse] = useState('Starter');
   const [price, setPrice] = useState('');
 
-  // Status/Feedback States
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  // Add Dish Handler
   const handleAddDish = () => {
-    if (isEmpty(dishName) || isEmpty(description) || isEmpty(price)) {
-      setError('Please fill in all input fields.');
-      setSuccess('');
-      return;
-    }
-
-    if (isNaN(Number(price)) || Number(price) <= 0) {
-      setError('Please enter a valid price amount.');
+    const validationError = validateDish(dishName, description, price);
+    if (validationError) {
+      setError(validationError);
       setSuccess('');
       return;
     }
@@ -151,7 +196,6 @@ function AddMenuScreen({ navigation, menuItems, setMenuItems }: any) {
 
     setMenuItems([...menuItems, newItem]);
 
-    // Reset Form
     setDishName('');
     setDescription('');
     setCourse('Starter');
@@ -160,7 +204,6 @@ function AddMenuScreen({ navigation, menuItems, setMenuItems }: any) {
     setSuccess(`Successfully added "${newItem.name}" to the menu!`);
   };
 
-  // Remove Dish Handler
   const handleRemoveDish = (idToRemove: string) => {
     const updatedList = menuItems.filter((item: MenuItem) => item.id !== idToRemove);
     setMenuItems(updatedList);
@@ -174,89 +217,43 @@ function AddMenuScreen({ navigation, menuItems, setMenuItems }: any) {
         <Text style={styles.sectionHeader}>Add New Menu Item</Text>
         <Text style={styles.sectionSub}>Enter details for the chef's special</Text>
 
-        {/* Alerts */}
         {error !== '' && (
           <View style={styles.errorBox}>
-            <Text style={styles.errorText}> {error}</Text>
+            <Text style={styles.errorText}>⚠️ {error}</Text>
           </View>
         )}
 
         {success !== '' && (
           <View style={styles.successBox}>
-            <Text style={styles.successText}> {success}</Text>
+            <Text style={styles.successText}>✅ {success}</Text>
           </View>
         )}
 
-        {/* Form Card */}
         <View style={styles.formCard}>
-          <View style={styles.inputWrapper}>
-            <Text style={styles.inputLabel}>Dish Name *</Text>
-            <TextInput
-              style={styles.modernInput}
-              placeholder="e.g. Seafood Paella"
-              placeholderTextColor="#94A3B8"
-              value={dishName}
-              onChangeText={(text) => {
-                setDishName(text);
-                setError('');
-              }}
-            />
-          </View>
+          <FormInput
+            label="Dish Name"
+            value={dishName}
+            onChangeText={(text: string) => { setDishName(text); setError(''); }}
+            placeholder="e.g. Seafood Paella"
+          />
 
-          <View style={styles.inputWrapper}>
-            <Text style={styles.inputLabel}>Description *</Text>
-            <TextInput
-              style={[styles.modernInput, styles.multilineInput]}
-              placeholder="e.g. Traditional Spanish saffron rice with fresh shellfish"
-              placeholderTextColor="#94A3B8"
-              multiline
-              numberOfLines={3}
-              value={description}
-              onChangeText={(text) => {
-                setDescription(text);
-                setError('');
-              }}
-            />
-          </View>
+          <FormInput
+            label="Description"
+            value={description}
+            onChangeText={(text: string) => { setDescription(text); setError(''); }}
+            placeholder="e.g. Traditional Spanish saffron rice with fresh shellfish"
+            multiline={true}
+          />
 
-          <View style={styles.inputWrapper}>
-            <Text style={styles.inputLabel}>Select Course *</Text>
-            <View style={styles.radioGroup}>
-              {['Starter', 'Main Course', 'Dessert'].map((item) => (
-                <TouchableOpacity
-                  key={item}
-                  activeOpacity={0.8}
-                  style={[
-                    styles.courseOption,
-                    course === item && styles.selectedCourseOption,
-                  ]}
-                  onPress={() => setCourse(item)}>
-                  <RadioButton.Android
-                    value={item}
-                    status={course === item ? 'checked' : 'unchecked'}
-                    onPress={() => setCourse(item)}
-                    color="#2563EB"
-                  />
-                  <Text style={styles.courseOptionText}>{item}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
+          <CourseSelector selectedCourse={course} onSelectCourse={setCourse} />
 
-          <View style={styles.inputWrapper}>
-            <Text style={styles.inputLabel}>Price (R) *</Text>
-            <TextInput
-              style={styles.modernInput}
-              placeholder="e.g. 145.00"
-              placeholderTextColor="#94A3B8"
-              keyboardType="numeric"
-              value={price}
-              onChangeText={(text) => {
-                setPrice(text);
-                setError('');
-              }}
-            />
-          </View>
+          <FormInput
+            label="Price (R)"
+            value={price}
+            onChangeText={(text: string) => { setPrice(text); setError(''); }}
+            placeholder="e.g. 145.00"
+            keyboardType="numeric"
+          />
 
           <TouchableOpacity
             style={styles.primaryButton}
@@ -266,7 +263,6 @@ function AddMenuScreen({ navigation, menuItems, setMenuItems }: any) {
           </TouchableOpacity>
         </View>
 
-        {/* Quick Management Section on Add Screen */}
         {menuItems.length > 0 && (
           <View style={styles.manageSection}>
             <Text style={styles.manageTitle}>Manage Added Items ({menuItems.length})</Text>
@@ -300,7 +296,7 @@ function AddMenuScreen({ navigation, menuItems, setMenuItems }: any) {
   );
 }
 
-// 3rd Screen: View Menu Screen (Featuring Search, Course Filter, Edit, & Delete)
+// --- 3RD SCREEN: VIEW MENU SCREEN (Search, Filter, Edit, Delete) ---
 function ViewMenuScreen({ menuItems, setMenuItems }: any) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCourseFilter, setSelectedCourseFilter] = useState('All');
@@ -332,13 +328,9 @@ function ViewMenuScreen({ menuItems, setMenuItems }: any) {
   };
 
   const handleUpdateItem = () => {
-    if (isEmpty(editName) || isEmpty(editDescription) || isEmpty(editPrice)) {
-      setEditError('All fields must be filled out.');
-      return;
-    }
-
-    if (isNaN(Number(editPrice)) || Number(editPrice) <= 0) {
-      setEditError('Please enter a valid price.');
+    const validationError = validateDish(editName, editDescription, editPrice);
+    if (validationError) {
+      setEditError(validationError);
       return;
     }
 
@@ -492,68 +484,27 @@ function ViewMenuScreen({ menuItems, setMenuItems }: any) {
               )}
 
               <ScrollView>
-                <View style={styles.inputWrapper}>
-                  <Text style={styles.inputLabel}>Dish Name *</Text>
-                  <TextInput
-                    style={styles.modernInput}
-                    value={editName}
-                    onChangeText={(text) => {
-                      setEditName(text);
-                      setEditError('');
-                    }}
-                  />
-                </View>
+                <FormInput
+                  label="Dish Name"
+                  value={editName}
+                  onChangeText={(text: string) => { setEditName(text); setEditError(''); }}
+                />
 
-                <View style={styles.inputWrapper}>
-                  <Text style={styles.inputLabel}>Description *</Text>
-                  <TextInput
-                    style={[styles.modernInput, styles.multilineInput]}
-                    multiline
-                    numberOfLines={3}
-                    value={editDescription}
-                    onChangeText={(text) => {
-                      setEditDescription(text);
-                      setEditError('');
-                    }}
-                  />
-                </View>
+                <FormInput
+                  label="Description"
+                  value={editDescription}
+                  onChangeText={(text: string) => { setEditDescription(text); setEditError(''); }}
+                  multiline={true}
+                />
 
-                <View style={styles.inputWrapper}>
-                  <Text style={styles.inputLabel}>Select Course *</Text>
-                  <View style={styles.radioGroup}>
-                    {['Starter', 'Main Course', 'Dessert'].map((item) => (
-                      <TouchableOpacity
-                        key={item}
-                        activeOpacity={0.8}
-                        style={[
-                          styles.courseOption,
-                          editCourse === item && styles.selectedCourseOption,
-                        ]}
-                        onPress={() => setEditCourse(item)}>
-                        <RadioButton.Android
-                          value={item}
-                          status={editCourse === item ? 'checked' : 'unchecked'}
-                          onPress={() => setEditCourse(item)}
-                          color="#2563EB"
-                        />
-                        <Text style={styles.courseOptionText}>{item}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                </View>
+                <CourseSelector selectedCourse={editCourse} onSelectCourse={setEditCourse} />
 
-                <View style={styles.inputWrapper}>
-                  <Text style={styles.inputLabel}>Price (R) *</Text>
-                  <TextInput
-                    style={styles.modernInput}
-                    keyboardType="numeric"
-                    value={editPrice}
-                    onChangeText={(text) => {
-                      setEditPrice(text);
-                      setEditError('');
-                    }}
-                  />
-                </View>
+                <FormInput
+                  label="Price (R)"
+                  value={editPrice}
+                  onChangeText={(text: string) => { setEditPrice(text); setEditError(''); }}
+                  keyboardType="numeric"
+                />
 
                 <TouchableOpacity
                   style={styles.primaryButton}
@@ -577,7 +528,7 @@ function ViewMenuScreen({ menuItems, setMenuItems }: any) {
   );
 }
 
-// 4th Screen: Menu Statistics Screen
+// --- 4TH SCREEN: MENU STATISTICS SCREEN ---
 function MenuStatsScreen({ menuItems }: any) {
   const totalItems = menuItems.length;
 
@@ -642,7 +593,7 @@ function MenuStatsScreen({ menuItems }: any) {
   );
 }
 
-// Stylesheet
+// --- STYLESHEET ---
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
