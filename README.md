@@ -6,6 +6,20 @@ The application does display error and success notifications.
 Yes, the application validates user input.
 The application maintains visual consistency
 
+# Reference List
+Debnath, P., 2023. How to Create Search Filter in React Native | Search in FlatList. Available from: https://www.youtube.com/watch?v=Q4S9M9rJAxk [Accessed 18 November 2026].
+
+Grimm, S., 2023. Build your own React Native Book Tracker (Barcode Scanner, Google APIs, Firebase, Expo). Available from: https://www.youtube.com/watch?v=RdJhqaOIWn0 [Accessed 18 November 2026].
+
+Grimm, S., 2024. The Best React Native Menus with Zeego. Available from: https://www.youtube.com/watch?v=U7rzrV4_p14 [Accessed 18 November 2026].
+
+Grimm, S., 2025. React Native Drawer Navigation with Expo Router. Available from: https://www.youtube.com/watch?v=65xmaJNpZVY [Accessed 18 November 2026].
+
+PedroTech, 2026. React Native Full Course 2026 | Build a Mobile App Using Expo. Available from: https://www.youtube.com/watch?v=CfJs1JB9kjQ [Accessed 18 November 2026].
+
+# YouTube Link
+https://youtu.be/khUrQUmbZKg
+
 # Chef's Digital Menu Manager ("Hats To Eat")
 
 "Hats To Eat" is a modern, responsive React Native mobile application built for chefs and culinary managers to seamlessly capture, manage, search, filter, and analyze restaurant menus on the go.
