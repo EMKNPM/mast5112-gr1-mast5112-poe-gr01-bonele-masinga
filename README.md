@@ -6,17 +6,17 @@ The application does display error and success notifications.
 Yes, the application validates user input.
 The application maintains visual consistency
 
-# 👨‍🍳 Chef's Digital Menu Manager ("Hats To Eat")
+# Chef's Digital Menu Manager ("Hats To Eat")
 
 "Hats To Eat" is a modern, responsive React Native mobile application built for chefs and culinary managers to seamlessly capture, manage, search, filter, and analyze restaurant menus on the go.
 
 ---
 
-## 📱 Features & Functionality
+## Features & Functionality
 
 * **Dish Management (Add, Edit, Delete):**
   * Add new culinary items specifying name, description, course category (*Starter*, *Main Course*, *Dessert*), and price (R).
-  * Edit and update existing menu items in real-time via an intuitive slide-up modal interface.
+  * Edit and update existing menu items in real time via an intuitive slide-up modal interface.
   * Remove or delete dishes with confirmation prompts to prevent accidental deletions.
 * **Search & Course Filtering:**
   * Real-time search bar to quickly find dishes by their name.
