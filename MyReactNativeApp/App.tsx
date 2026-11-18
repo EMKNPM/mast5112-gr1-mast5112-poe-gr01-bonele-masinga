@@ -161,7 +161,7 @@ function HomeScreen({ navigation, menuItems }: any) {
           style={styles.statsButton}
           activeOpacity={0.85}
           onPress={() => navigation.navigate('MenuStats')}>
-          <Text style={styles.statsButtonText}>📊 View Menu Statistics</Text>
+          <Text style={styles.statsButtonText}> View Menu Statistics</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -219,13 +219,13 @@ function AddMenuScreen({ navigation, menuItems, setMenuItems }: any) {
 
         {error !== '' && (
           <View style={styles.errorBox}>
-            <Text style={styles.errorText}>⚠️ {error}</Text>
+            <Text style={styles.errorText}> {error}</Text>
           </View>
         )}
 
         {success !== '' && (
           <View style={styles.successBox}>
-            <Text style={styles.successText}>✅ {success}</Text>
+            <Text style={styles.successText}> {success}</Text>
           </View>
         )}
 
@@ -479,7 +479,7 @@ function ViewMenuScreen({ menuItems, setMenuItems }: any) {
 
               {editError !== '' && (
                 <View style={styles.errorBox}>
-                  <Text style={styles.errorText}>⚠️ {editError}</Text>
+                  <Text style={styles.errorText}> {editError}</Text>
                 </View>
               )}
 
