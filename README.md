@@ -20,6 +20,59 @@ PedroTech, 2026. React Native Full Course 2026 | Build a Mobile App Using Expo. 
 # YouTube Link
 https://youtu.be/khUrQUmbZKg
 
+# Changelog
+All notable enhancements, features, and UX updates made to the React Native application are documented in this changelog.
+
+[1.4.0] - 2026-11 (Part 5: User Experience & Polish)
+User Experience & Architecture Refinements
+Modular Code Structure: Extracted repetitive UI elements and forms into clean, reusable components (FormInput, CourseSelector) to streamline codebase maintenance.
+
+Centralized Validation Engine: Created a unified validateDish utility function to handle robust form validation across both creation and editing flows.
+
+Interactive Feedback & Touch Responsiveness: Configured precise activeOpacity states and visual cues across all touchable buttons and action elements.
+
+Cohesive Design System: Unified typography hierarchy, spacing, and styling tokens around a polished Slate/Blue culinary palette (#1E293B, #2563EB, #F8FAFC).
+
+Enhanced Visual Feedback: Polished error warning boxes and success confirmation banners to provide clear, immediate communication to the chef.
+
+[1.3.0] - 2026-11 (Part 3 & POE Adjustments: Statistics & Home Optimization)
+Features Added
+Menu Statistics Dashboard (MenuStatsScreen):
+
+Added a dedicated statistics view displaying the total number of captured menu items.
+
+Computed and displayed the average price across all dishes, formatted to two decimal places (R0.00).
+
+Added precise course category breakdown counts (Starters, Mains, Desserts).
+
+Home Screen Optimization:
+
+Removed the total menu items counter card from the home dashboard per updated design requirements while retaining quick access to the analytics screen via a dedicated "View Menu Statistics" button.
+
+[1.2.0] - 2026-11 (Part 2: Search, Course Filtering & Management)
+ Features Added
+Real-Time Dish Search: Integrated a search input bar on the menu list screen, allowing the chef to filter items dynamically by name.
+
+Course Category Filtering: Added interactive course filter pills (All, Starter, Main Course, Dessert) to isolate dishes instantly.
+
+Reset Filters Utility: Implemented a dedicated "Clear Search & Filters" button to restore the full menu view instantly.
+
+[1.1.0] - 2026-11 (Part 1: Edit, Update, & Delete Functionality)
+Features Added
+Edit & Update Workflow: Added an Edit button to each menu item card, triggering a slide-up modal pre-populated with existing item details for quick modification.
+
+Instant State Reflection: Ensured all updates, edits, and deletions reflect immediately across the application state via shared React Hooks.
+
+Deletion Safeguards: Integrated a native confirmation prompt (Alert.alert) when removing dishes to prevent accidental data loss.
+
+[1.0.0] - 2026-11 (Initial Foundation & Base Setup)
+ Core Features
+Stack Navigation: Set up React Navigation (NativeStackNavigator) linking the Home screen, Add Menu screen, and View Menu screen.
+
+Data Capture: Form handling for capturing dish names, descriptions, course types (using RadioButton.Android), and prices.
+
+Hero Branding: Integrated local brand assets (logo.jpg) into a custom hero header card on the home screen.
+
 # Chef's Digital Menu Manager ("Hats To Eat")
 
 "Hats To Eat" is a modern, responsive React Native mobile application built for chefs and culinary managers to seamlessly capture, manage, search, filter, and analyze restaurant menus on the go.
