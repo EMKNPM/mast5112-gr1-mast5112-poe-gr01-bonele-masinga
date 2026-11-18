@@ -33,7 +33,7 @@ The application maintains visual consistency
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 * **Framework:** React Native / Expo
 * **Navigation:** React Navigation (`@react-navigation/native`, `@react-navigation/native-stack`)
