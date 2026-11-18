@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import {StyleSheet,Text,View,TextInput,TouchableOpacity,ScrollView,SafeAreaView,FlatList,Alert,Image,Modal,} from 'react-native';
+import { StyleSheet,Text,View,TextInput,TouchableOpacity,ScrollView,SafeAreaView,FlatList,Alert,Image,Modal, } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { RadioButton } from 'react-native-paper';
@@ -58,6 +58,10 @@ export default function App() {
             />
           )}
         </Stack.Screen>
+
+        <Stack.Screen name="MenuStats" options={{ title: 'Menu Statistics' }}>
+          {(props) => <MenuStatsScreen {...props} menuItems={menuItems} />}
+        </Stack.Screen>
       </Stack.Navigator>
     </NavigationContainer>
   );
@@ -84,12 +88,6 @@ function HomeScreen({ navigation, menuItems }: any) {
           <Text style={styles.heroSubtitle}>Chef's Digital Menu Manager</Text>
         </View>
 
-        {/* Counter Summary */}
-        <View style={styles.summaryCard}>
-          <Text style={styles.summaryLabel}>Total Menu Items Captured</Text>
-          <Text style={styles.summaryNumber}>{menuItems.length}</Text>
-        </View>
-
         {/* Action Buttons */}
         <TouchableOpacity
           style={styles.primaryButton}
@@ -105,6 +103,13 @@ function HomeScreen({ navigation, menuItems }: any) {
           <Text style={styles.secondaryButtonText}>
             View Full Menu ({menuItems.length})
           </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.statsButton}
+          activeOpacity={0.85}
+          onPress={() => navigation.navigate('MenuStats')}>
+          <Text style={styles.statsButtonText}> View Menu Statistics</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -297,11 +302,9 @@ function AddMenuScreen({ navigation, menuItems, setMenuItems }: any) {
 
 // 3rd Screen: View Menu Screen (Featuring Search, Course Filter, Edit, & Delete)
 function ViewMenuScreen({ menuItems, setMenuItems }: any) {
-  // Search & Filter States
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCourseFilter, setSelectedCourseFilter] = useState('All');
 
-  // Modal & Edit States
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
 
@@ -311,7 +314,6 @@ function ViewMenuScreen({ menuItems, setMenuItems }: any) {
   const [editPrice, setEditPrice] = useState('');
   const [editError, setEditError] = useState('');
 
-  // Filter and Search logic matching the pattern from video/POE
   const filteredMenuItems = menuItems.filter((item: MenuItem) => {
     const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCourse =
@@ -319,7 +321,6 @@ function ViewMenuScreen({ menuItems, setMenuItems }: any) {
     return matchesSearch && matchesCourse;
   });
 
-  // Open Edit Modal with existing item data
   const handleOpenEdit = (item: MenuItem) => {
     setSelectedItem(item);
     setEditName(item.name);
@@ -330,7 +331,6 @@ function ViewMenuScreen({ menuItems, setMenuItems }: any) {
     setIsEditModalVisible(true);
   };
 
-  // Update Item Handler
   const handleUpdateItem = () => {
     if (isEmpty(editName) || isEmpty(editDescription) || isEmpty(editPrice)) {
       setEditError('All fields must be filled out.');
@@ -360,7 +360,6 @@ function ViewMenuScreen({ menuItems, setMenuItems }: any) {
     Alert.alert('Success', 'Menu item updated successfully!');
   };
 
-  // Delete Item Handler with Confirmation Prompt
   const handleRemoveDish = (idToRemove: string, itemName: string) => {
     Alert.alert(
       'Delete Dish',
@@ -386,7 +385,6 @@ function ViewMenuScreen({ menuItems, setMenuItems }: any) {
           Menu Management ({filteredMenuItems.length} / {menuItems.length} items shown)
         </Text>
 
-        {/* Search Input Bar */}
         <View style={styles.searchContainer}>
           <TextInput
             style={styles.searchInput}
@@ -399,7 +397,6 @@ function ViewMenuScreen({ menuItems, setMenuItems }: any) {
           />
         </View>
 
-        {/* Course Filter Pills / Buttons */}
         <View style={styles.filterRow}>
           {['All', 'Starter', 'Main Course', 'Dessert'].map((course) => (
             <TouchableOpacity
@@ -420,7 +417,6 @@ function ViewMenuScreen({ menuItems, setMenuItems }: any) {
           ))}
         </View>
 
-        {/* Clear Search & Filters Button */}
         {(searchQuery !== '' || selectedCourseFilter !== 'All') && (
           <TouchableOpacity
             style={styles.clearFilterButton}
@@ -455,7 +451,6 @@ function ViewMenuScreen({ menuItems, setMenuItems }: any) {
                     <Text style={styles.badgeText}>{item.course}</Text>
                   </View>
                   
-                  {/* Action Buttons: Edit and Delete */}
                   <View style={styles.actionButtonsRow}>
                     <TouchableOpacity
                       style={styles.editButton}
@@ -492,7 +487,7 @@ function ViewMenuScreen({ menuItems, setMenuItems }: any) {
 
               {editError !== '' && (
                 <View style={styles.errorBox}>
-                  <Text style={styles.errorText}> {editError}</Text>
+                  <Text style={styles.errorText}>⚠️ {editError}</Text>
                 </View>
               )}
 
@@ -582,6 +577,71 @@ function ViewMenuScreen({ menuItems, setMenuItems }: any) {
   );
 }
 
+// 4th Screen: Menu Statistics Screen
+function MenuStatsScreen({ menuItems }: any) {
+  const totalItems = menuItems.length;
+
+  const totalPrice = menuItems.reduce(
+    (sum: number, item: MenuItem) => sum + parseFloat(item.price || '0'),
+    0
+  );
+  const averagePrice = totalItems > 0 ? (totalPrice / totalItems).toFixed(2) : '0.00';
+
+  const starterCount = menuItems.filter((i: MenuItem) => i.course === 'Starter').length;
+  const mainCount = menuItems.filter((i: MenuItem) => i.course === 'Main Course').length;
+  const dessertCount = menuItems.filter((i: MenuItem) => i.course === 'Dessert').length;
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView contentContainerStyle={styles.container}>
+        <Text style={styles.sectionHeader}>Chef's Menu Overview</Text>
+        <Text style={styles.sectionSub}>Analytical statistics for your culinary offerings</Text>
+
+        <View style={styles.statsCard}>
+          <Text style={styles.statsCardLabel}>Total Menu Items</Text>
+          <Text style={styles.statsCardValue}>{totalItems}</Text>
+        </View>
+
+        <View style={styles.statsCard}>
+          <Text style={styles.statsCardLabel}>Average Menu Price</Text>
+          <Text style={styles.statsCardValue}>R{averagePrice}</Text>
+        </View>
+
+        <Text style={[styles.sectionHeader, { fontSize: 18, marginTop: 10 }]}>
+          Course Breakdown
+        </Text>
+        <Text style={styles.sectionSub}>Item count per course category</Text>
+
+        <View style={styles.breakdownRow}>
+          <View style={styles.breakdownCard}>
+            <Text style={styles.breakdownTitle}>Starters</Text>
+            <Text style={styles.breakdownCount}>{starterCount}</Text>
+          </View>
+
+          <View style={styles.breakdownCard}>
+            <Text style={styles.breakdownTitle}>Mains</Text>
+            <Text style={styles.breakdownCount}>{mainCount}</Text>
+          </View>
+
+          <View style={styles.breakdownCard}>
+            <Text style={styles.breakdownTitle}>Desserts</Text>
+            <Text style={styles.breakdownCount}>{dessertCount}</Text>
+          </View>
+        </View>
+
+        {totalItems === 0 && (
+          <View style={[styles.emptyContainer, { marginTop: 30 }]}>
+            <Text style={styles.emptyTitle}>No Statistics Available</Text>
+            <Text style={styles.emptySubtitle}>
+              Add menu items to populate your culinary statistics dashboard.
+            </Text>
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
 // Stylesheet
 const styles = StyleSheet.create({
   safeArea: {
@@ -616,26 +676,6 @@ const styles = StyleSheet.create({
   heroSubtitle: {
     fontSize: 14,
     color: '#94A3B8',
-    marginTop: 4,
-  },
-  summaryCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 20,
-    alignItems: 'center',
-    marginBottom: 24,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-  },
-  summaryLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#64748B',
-  },
-  summaryNumber: {
-    fontSize: 36,
-    fontWeight: '800',
-    color: '#2563EB',
     marginTop: 4,
   },
   sectionHeader: {
@@ -729,6 +769,19 @@ const styles = StyleSheet.create({
   },
   secondaryButtonText: {
     color: '#2563EB',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  statsButton: {
+    backgroundColor: '#0F172A',
+    height: 50,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 10,
+  },
+  statsButtonText: {
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '700',
   },
@@ -931,7 +984,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 20,
-    marginTop: 40,
+    marginTop: 20,
   },
   emptyTitle: {
     fontSize: 18,
@@ -955,5 +1008,50 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 20,
     padding: 20,
     maxHeight: '85%',
+  },
+  statsCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    padding: 20,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    alignItems: 'center',
+  },
+  statsCardLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#64748B',
+  },
+  statsCardValue: {
+    fontSize: 32,
+    fontWeight: '800',
+    color: '#2563EB',
+    marginTop: 6,
+  },
+  breakdownRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  breakdownCard: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 10,
+    padding: 14,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  breakdownTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#334155',
+    marginBottom: 4,
+  },
+  breakdownCount: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#0F172A',
   },
 });
