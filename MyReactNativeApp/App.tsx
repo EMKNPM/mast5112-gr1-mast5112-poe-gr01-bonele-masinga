@@ -172,13 +172,13 @@ function AddMenuScreen({ navigation, menuItems, setMenuItems }: any) {
         {/* Alerts */}
         {error !== '' && (
           <View style={styles.errorBox}>
-            <Text style={styles.errorText}>⚠️ {error}</Text>
+            <Text style={styles.errorText}> {error}</Text>
           </View>
         )}
 
         {success !== '' && (
           <View style={styles.successBox}>
-            <Text style={styles.successText}>✅ {success}</Text>
+            <Text style={styles.successText}> {success}</Text>
           </View>
         )}
 
@@ -295,8 +295,12 @@ function AddMenuScreen({ navigation, menuItems, setMenuItems }: any) {
   );
 }
 
-// 3rd Screen: View Menu Screen (Featuring Full Edit, Update & Delete Capabilities)
+// 3rd Screen: View Menu Screen (Featuring Search, Course Filter, Edit, & Delete)
 function ViewMenuScreen({ menuItems, setMenuItems }: any) {
+  // Search & Filter States
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCourseFilter, setSelectedCourseFilter] = useState('All');
+
   // Modal & Edit States
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
@@ -306,6 +310,14 @@ function ViewMenuScreen({ menuItems, setMenuItems }: any) {
   const [editCourse, setEditCourse] = useState('Starter');
   const [editPrice, setEditPrice] = useState('');
   const [editError, setEditError] = useState('');
+
+  // Filter and Search logic matching the pattern from video/POE
+  const filteredMenuItems = menuItems.filter((item: MenuItem) => {
+    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCourse =
+      selectedCourseFilter === 'All' || item.course === selectedCourseFilter;
+    return matchesSearch && matchesCourse;
+  });
 
   // Open Edit Modal with existing item data
   const handleOpenEdit = (item: MenuItem) => {
@@ -371,19 +383,65 @@ function ViewMenuScreen({ menuItems, setMenuItems }: any) {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.listContainer}>
         <Text style={styles.listHeaderTitle}>
-          Total Menu Items: {menuItems.length}
+          Menu Management ({filteredMenuItems.length} / {menuItems.length} items shown)
         </Text>
 
-        {menuItems.length === 0 ? (
+        {/* Search Input Bar */}
+        <View style={styles.searchContainer}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search dish by name..."
+            placeholderTextColor="#94A3B8"
+            value={searchQuery}
+            onChangeText={(text) => setSearchQuery(text)}
+            autoCapitalize="none"
+            clearButtonMode="while-editing"
+          />
+        </View>
+
+        {/* Course Filter Pills / Buttons */}
+        <View style={styles.filterRow}>
+          {['All', 'Starter', 'Main Course', 'Dessert'].map((course) => (
+            <TouchableOpacity
+              key={course}
+              style={[
+                styles.filterPill,
+                selectedCourseFilter === course && styles.activeFilterPill,
+              ]}
+              onPress={() => setSelectedCourseFilter(course)}>
+              <Text
+                style={[
+                  styles.filterPillText,
+                  selectedCourseFilter === course && styles.activeFilterPillText,
+                ]}>
+                {course}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {/* Clear Search & Filters Button */}
+        {(searchQuery !== '' || selectedCourseFilter !== 'All') && (
+          <TouchableOpacity
+            style={styles.clearFilterButton}
+            onPress={() => {
+              setSearchQuery('');
+              setSelectedCourseFilter('All');
+            }}>
+            <Text style={styles.clearFilterButtonText}>Clear Search & Filters</Text>
+          </TouchableOpacity>
+        )}
+
+        {filteredMenuItems.length === 0 ? (
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyTitle}>No Menu Items Found</Text>
+            <Text style={styles.emptyTitle}>No Matching Menu Items Found</Text>
             <Text style={styles.emptySubtitle}>
-              Please return to the "Add Menu" screen to start adding dishes.
+              Try adjusting your search query or course filter, or add new items.
             </Text>
           </View>
         ) : (
           <FlatList
-            data={menuItems}
+            data={filteredMenuItems}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
               <View style={styles.menuCard}>
@@ -434,7 +492,7 @@ function ViewMenuScreen({ menuItems, setMenuItems }: any) {
 
               {editError !== '' && (
                 <View style={styles.errorBox}>
-                  <Text style={styles.errorText}>⚠️ {editError}</Text>
+                  <Text style={styles.errorText}> {editError}</Text>
                 </View>
               )}
 
@@ -704,6 +762,57 @@ const styles = StyleSheet.create({
     color: '#64748B',
     marginTop: 2,
   },
+  searchContainer: {
+    marginBottom: 10,
+  },
+  searchInput: {
+    height: 48,
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    fontSize: 15,
+    color: '#0F172A',
+    backgroundColor: '#FFFFFF',
+  },
+  filterRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  filterPill: {
+    flex: 1,
+    backgroundColor: '#E2E8F0',
+    paddingVertical: 8,
+    marginHorizontal: 3,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  activeFilterPill: {
+    backgroundColor: '#2563EB',
+  },
+  filterPillText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#334155',
+  },
+  activeFilterPillText: {
+    color: '#FFFFFF',
+  },
+  clearFilterButton: {
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FCA5A5',
+    paddingVertical: 8,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  clearFilterButtonText: {
+    color: '#B91C1C',
+    fontWeight: '700',
+    fontSize: 13,
+  },
   actionButtonsRow: {
     flexDirection: 'row',
     gap: 8,
@@ -765,10 +874,10 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   listHeaderTitle: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '800',
     color: '#0F172A',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   menuCard: {
     backgroundColor: '#FFFFFF',
@@ -822,6 +931,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 20,
+    marginTop: 40,
   },
   emptyTitle: {
     fontSize: 18,
@@ -847,5 +957,3 @@ const styles = StyleSheet.create({
     maxHeight: '85%',
   },
 });
-
-        
